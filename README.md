@@ -70,7 +70,7 @@ Every flow starts from a clean app (`launchApp` with `clearState: true`) and use
 
   Use the listed serial (for example `9a6d3aaa`) as `<DEVICE_ID>`.
 
-  Save the APK as `apps\mda-2.3.0-27.apk` and install it with `adb`:
+  Create an `apps\` folder, save the APK as `apps\mda-2.3.0-27.apk` and install it with `adb`:
 
   ```powershell
   adb -s <DEVICE_ID> install -r .\apps\mda-2.3.0-27.apk
