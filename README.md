@@ -105,7 +105,7 @@ A run passes when `maestro test` exits with code `0`.
 
 ### Confirmed behaviour (evidence in `docs/qa-findings.md`)
 
-- **Remove Item blocks the UI thread for about 5 seconds.** Reproduced and captured in logcat, with the source location identified. Whether it is a defect or intentional demo behaviour is not decided. Flows wait for the result instead of asserting immediately.
+- **The Remove Item click handler contains a 5-second busy-wait loop.** One logcat capture showed the main thread occupied for about five seconds. The source location is documented in `docs/qa-findings.md`. Whether this is a defect or intentional demo behaviour remains undecided.
 
 ### Observations (not classified as defects)
 

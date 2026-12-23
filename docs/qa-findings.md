@@ -1,15 +1,15 @@
 # QA findings
 
-## Remove Item freezes the UI thread for about five seconds
+## Remove Item click handler occupies the main thread for about five seconds
 
-**Status:** Open. Observed and reproduced in logs. Not fixed.
+**Status:** Open observation. Observed once in logcat and matched to the app source. Not classified as a defect.
 
 **App under test:** Sauce Labs My Demo App (Android), `com.saucelabs.mydemoapp.android`, versionName `2.3.0`, versionCode `27` (from `adb shell dumpsys package`).
 **Device:** Redmi Note 12, adb model string `23021RAAEG`, MIUI.
 
 ### Summary
 
-Tapping **Remove Item** on the My Cart screen removes the item, but the app's main thread is blocked for about five seconds after the tap, delaying the UI update. The screen does not update during that time, and the empty-cart state appears only after the delay.
+Tapping **Remove Item** on the My Cart screen removes the item. On the one captured interaction, logcat shows the Remove Item click handler occupying the app's main thread for about five seconds (`MIUIScout` reported 5003 ms), with 299 frames skipped. The empty-cart state was seen on screen about 10 s after the tap. Its exact first appearance was not captured.
 
 ### Observed evidence
 
@@ -28,23 +28,23 @@ Everything in this section was seen directly on the device or in captured Logcat
   | 14:56:42.267 | `HWUI: Davey! duration=5016ms` |
 
 - **Request:** `GET https://my-demo-app.net/api/remove-item?id=4` was sent once, from a worker thread, 10 ms after the tap was released. `id=4` is the product id in this test (Sauce Labs Backpack).
-- **Blocked time:** the main thread was inside `View$PerformClick` for about 5003 ms. The UI then redrew with the empty-cart state.
+- **Main-thread time:** `MIUIScout` reported the main thread inside `View$PerformClick` for about 5003 ms, and `Choreographer` reported 299 skipped frames.
 - **No crash and no Android ANR dialog.** No exception, `FATAL EXCEPTION`, `ANR in` or `not responding` line appeared in the device-wide warnings-and-errors log (584 lines, 0 matches), and no ANR dialog showed in the screenshot.
 - **Input timing:** the device clock ran about 1.8 s ahead of the host clock that sent the tap. Only the device-clock times above should be compared with each other.
 
-### Source location
+### Source location (from source inspection, not from logcat)
 
 Official source at Git tag `2.3.0` (identical to `main` for this file when compared):
 
 - `app/src/main/java/com/saucelabs/mydemoapp/android/view/adapters/CartItemAdapter.java`
-- Inside the `removeBt` click listener (`onBindViewHolder`), lines 80-81:
+- Inside the `removeBt` click listener (`onBindViewHolder`), lines 80-81, a busy-wait loop. It spins on the system clock, so the main thread keeps running the loop. It is not suspended or sleeping:
 
   ```java
   long end = System.currentTimeMillis() + 5000;
   while (System.currentTimeMillis() < end) {
   ```
 
-- The comment above it says the UI thread is blocked "for 2 seconds", but the code uses 5000 ms. The comment says the delay is for testing purposes (to show up as high UI latency in monitoring tools), and the commit history for this file includes "Added a delay when clicking Remove From Cart" (2022-04-26). The delay is therefore deliberate in the demo app. We have no information on whether it is intended to stay.
+- The comment above it says the UI thread is blocked "for 2 seconds", but the code uses 5000 ms. The comment says the delay is for testing purposes (to show up as high UI latency in monitoring tools), and the commit history for this file includes "Added a delay when clicking Remove From Cart" (2022-04-26). The source comment and commit history indicate that this delay was intentionally added as a testing measure in the demo app. Whether it is still intended to remain is unknown.
 
 The Logcat backtrace (`CartItemAdapter$2.onClick(CartItemAdapter.java:81)`) matches this source location.
 
@@ -54,14 +54,16 @@ Before the successful run, one Maestro tap, one Maestro tap with `retryTapIfNoCh
 
 - **Cause: unknown.** No Logcat was running during the failed attempts, so there is no evidence of what happened to those taps.
 - We have not ruled in or out a delivery problem, a timing problem, or something else, and we make no claim about it here.
+- **The five-second loop is not offered as an explanation for these taps.** No evidence connects them to it.
 
-### Assumptions and limits (not verified)
+### Evidence limitations
 
-- Only one successful removal was captured in logs. We have not measured how consistent the five-second delay is across runs.
-- We assume the empty-cart view appears when the loop ends (about 14:56:42). We saw it at about 14:56:46 and did not capture it between 14:56:42 and 14:56:46.
-- Whether this is a defect for the product team or intended demo behaviour is not decided here.
+- Only one successful removal was captured in logcat. We have not measured how consistent the five-second delay is across runs.
+- We did not capture when the empty-cart view first appeared. We saw it at about 14:56:46. The 5003 ms hang report was logged at about 14:56:42.
+- The cause of the earlier ineffective taps is not established (see above).
+- Whether this is a defect for the product team or intended demo behaviour is not decided here. The source comment says the delay is deliberate and for testing. Whether it should remain is unknown.
 
 ### Impact on test automation
 
-- Assertions made immediately after tapping Remove Item can fail or read stale screen contents because the screen does not update for about five seconds.
+- Assertions made immediately after tapping Remove Item can fail or read stale screen contents, because the main thread was occupied for about five seconds on the captured interaction.
 - The regression flow `flows/regression/remove-product-from-cart.yaml` waits up to 15 seconds for "No Items" instead of asserting at once.
