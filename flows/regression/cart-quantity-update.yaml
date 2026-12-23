@@ -1,0 +1,107 @@
+appId: com.saucelabs.mydemoapp.android
+---
+- launchApp:
+    clearState: true
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Products"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/productIV"
+    index: 0
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Sauce Labs Backpack"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/cartBt"
+    text: "Add to cart"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/cartTV"
+    text: "1"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/cartRL"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "My Cart"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/titleTV"
+    text: "Sauce Labs Backpack"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/noTV"
+    text: "1"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/itemsTV"
+    text: "1 Items"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/totalPriceTV"
+    text: "\\$ 29\\.99"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/plusIV"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/noTV"
+    text: "2"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/itemsTV"
+    text: "2 Items"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/totalPriceTV"
+    text: "\\$ 59\\.98"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/cartTV"
+    text: "2"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/minusIV"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/noTV"
+    text: "1"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/itemsTV"
+    text: "1 Items"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/totalPriceTV"
+    text: "\\$ 29\\.99"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/cartTV"
+    text: "1"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/minusIV"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/noItemTitleTV"
+    text: "No Items"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/shoppingBt"
+    text: "Go Shopping"
+
+- assertNotVisible:
+    id: "com.saucelabs.mydemoapp.android:id/titleTV"
+    text: "Sauce Labs Backpack"
+
+- assertNotVisible:
+    id: "com.saucelabs.mydemoapp.android:id/cartTV"
