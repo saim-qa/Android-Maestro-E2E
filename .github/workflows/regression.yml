@@ -1,0 +1,103 @@
+name: Regression
+
+on:
+  workflow_dispatch:
+  # Weekly schedule is disabled until approved. To enable, uncomment:
+  # schedule:
+  #   - cron: "0 3 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regression-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MAESTRO_VERSION: "2.14.0"
+  MAESTRO_ZIP_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+  APK_URL: https://github.com/saucelabs/my-demo-app-android/releases/download/2.3.0/mda-2.3.0-27.apk
+  APK_SHA256: bd3a3d6f2d50e076b2701ed2cc6a0ca82157b40a7033cf5be9f5d084b6591ec8
+  MAESTRO_CLI_NO_ANALYTICS: "true"
+  MAESTRO_DISABLE_UPDATE_CHECK: "true"
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Maestro ${{ env.MAESTRO_VERSION }}
+        run: |
+          curl --fail --location --silent --show-error \
+            -o "$RUNNER_TEMP/maestro.zip" \
+            "https://github.com/mobile-dev-inc/maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
+          echo "${MAESTRO_ZIP_SHA256}  $RUNNER_TEMP/maestro.zip" | sha256sum --check -
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP/maestro-dist"
+          echo "$RUNNER_TEMP/maestro-dist/maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Download and verify APK
+        run: |
+          curl --fail --location --silent --show-error -o "$RUNNER_TEMP/mda-2.3.0-27.apk" "$APK_URL"
+          echo "${APK_SHA256}  $RUNNER_TEMP/mda-2.3.0-27.apk" | sha256sum --check -
+
+      - name: Write regression runner script
+        run: |
+          cat > "$RUNNER_TEMP/run-regression.sh" <<'EOF'
+          #!/usr/bin/env bash
+          # Runs every regression flow separately and continues after failures.
+          set -u
+          rc=0
+          for f in flows/regression/*.yaml; do
+            name=$(basename "$f" .yaml)
+            echo "::group::$name"
+            mkdir -p "results/$name"
+            maestro test --device emulator-5554 \
+              --test-output-dir "results/$name/debug" \
+              --format JUNIT --output "results/$name/junit.xml" \
+              "$f" || { echo "FAILED: $name"; rc=1; }
+            echo "::endgroup::"
+          done
+          exit $rc
+          EOF
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run regression flows on emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install -r "$RUNNER_TEMP/mda-2.3.0-27.apk"
+            bash "$RUNNER_TEMP/run-regression.sh"
+
+      - name: Collect Maestro logs
+        if: always()
+        run: |
+          mkdir -p results
+          cp -r "$HOME/.maestro/tests" results/maestro-home-logs || true
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: regression-results
+          path: results/
+          if-no-files-found: warn
+          retention-days: 14
