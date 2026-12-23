@@ -1,0 +1,103 @@
+appId: com.saucelabs.mydemoapp.android
+---
+- launchApp:
+    clearState: true
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Products"
+
+# Default: Name - Ascending is the ticked option in the sort dialog
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/sortIV"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/sortTV"
+    text: "Sort by:"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/tickNameAscIV"
+
+# Name - Ascending
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/nameAscCL"
+    retryTapIfNoChange: false
+
+- copyTextFrom:
+    id: "com.saucelabs.mydemoapp.android:id/titleTV"
+    index: 0
+
+- assertTrue: ${maestro.copiedText == "Sauce Labs Backpack"}
+
+# Name - Descending
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/sortIV"
+    retryTapIfNoChange: false
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/nameDesCL"
+    retryTapIfNoChange: false
+
+- copyTextFrom:
+    id: "com.saucelabs.mydemoapp.android:id/titleTV"
+    index: 0
+
+- assertTrue: ${maestro.copiedText == "Test.allTheThings() T-Shirt (yellow)"}
+
+# Price - Ascending
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/sortIV"
+    retryTapIfNoChange: false
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/priceAscCL"
+    retryTapIfNoChange: false
+
+- copyTextFrom:
+    id: "com.saucelabs.mydemoapp.android:id/titleTV"
+    index: 0
+
+- assertTrue: ${maestro.copiedText == "Sauce Labs Onesie"}
+
+- copyTextFrom:
+    id: "com.saucelabs.mydemoapp.android:id/priceTV"
+    index: 0
+
+- assertTrue: ${maestro.copiedText == "$ 7.99"}
+
+# Price - Descending
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/sortIV"
+    retryTapIfNoChange: false
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/priceDesCL"
+    retryTapIfNoChange: false
+
+- copyTextFrom:
+    id: "com.saucelabs.mydemoapp.android:id/titleTV"
+    index: 0
+
+- assertTrue: ${maestro.copiedText == "Sauce Labs Fleece Jacket"}
+
+- copyTextFrom:
+    id: "com.saucelabs.mydemoapp.android:id/priceTV"
+    index: 0
+
+- assertTrue: ${maestro.copiedText == "$ 49.99"}
+
+# Restore Name - Ascending
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/sortIV"
+    retryTapIfNoChange: false
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/nameAscCL"
+    retryTapIfNoChange: false
+
+- copyTextFrom:
+    id: "com.saucelabs.mydemoapp.android:id/titleTV"
+    index: 0
+
+- assertTrue: ${maestro.copiedText == "Sauce Labs Backpack"}
