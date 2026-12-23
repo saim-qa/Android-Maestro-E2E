@@ -1,10 +1,10 @@
 # Android Maestro E2E
 
-End-to-end UI regression tests for the **Sauce Labs My Demo App (Android)**, written as declarative [Maestro](https://maestro.mobile.dev) YAML flows and run locally against a physical Android device.
+End-to-end UI regression tests for the **Sauce Labs My Demo App (Android)**, written as declarative [Maestro](https://maestro.mobile.dev) YAML flows. They run locally on a physical Android device and in GitHub Actions on an Android emulator.
 
 - **App under test:** `com.saucelabs.mydemoapp.android`, version `2.3.0` (versionCode `27`)
 - **Reference device:** Redmi Note 12 (MIUI), connected over USB
-- **Scope today:** local execution only. CI/CD is planned work and is not part of this repository (see [Roadmap](#roadmap)).
+- **Execution:** local runs on the device, plus GitHub Actions workflows on an emulator (see [Continuous integration](#continuous-integration)).
 
 ## Objectives
 
@@ -20,11 +20,14 @@ End-to-end UI regression tests for the **Sauce Labs My Demo App (Android)**, wri
 | Runtime | Java 21 |
 | Device access | Android Debug Bridge, Platform Tools 37.0.3 |
 | Application | Sauce Labs My Demo App 2.3.0 |
-| Operating system verified | Windows 10 |
+| CI | GitHub Actions |
+| CI device | Android emulator (API 34, Pixel 6 profile) |
+| Local operating system verified | Windows 10 |
 
 ## Project structure
 
 ```text
+.github/workflows/    GitHub Actions workflows
 apps/                 App binary (git-ignored)
 docs/qa-findings.md   Application findings with evidence
 flows/smoke/          Smoke test
@@ -49,7 +52,9 @@ Every flow starts from a clean app (`launchApp` with `clearState: true`) and use
 
 **Not covered:** WebView, QR scanner, geolocation, drawing, biometrics, virtual USB, About, Reset App State, the visual user, and negative-path checkout validation.
 
-**Verification status:** All eight flows have passed at least once on the Redmi Note 12 during project development. This does not represent a single recent full-suite execution. `login-and-validation.yaml` also passed from the CLI with all four scenarios and exit code `0`; an earlier CLI attempt of that flow failed before executing any command with a `DeviceServerDiedException` (driver connection lost), which is an environment error, not a test failure.
+**Verification status:**
+- All eight flows have passed on the physical Redmi Note 12 during development.
+- The smoke flow and all seven regression flows have passed in GitHub Actions on an Android emulator.
 
 ## Prerequisites
 
@@ -103,10 +108,9 @@ maestro test --device <DEVICE_ID> --test-output-dir .\test-results\run-1 flows/r
 
 - **Pass:** exit code `0` (`$LASTEXITCODE` in PowerShell) and every command completed.
 - **Test failure:** the CLI reports the failing command and selector (for example `Element not found: Id matching regex ...`) and exits non-zero.
-- **Driver/connection failure:** `DeviceServerDiedException ... StatusRuntimeException: UNAVAILABLE` means Maestro lost its connection to the on-device driver. No assertion failed. Check the device connection and re-run.
 - **Diagnostics:** `--test-output-dir` writes `commands.json` (per-command status and duration), `manifest.json` and `logs/` (Maestro log, device logcat). Without it, Maestro writes `maestro.log` under `~/.maestro/tests/<timestamp>/`. If the terminal shows no error but the exit code is non-zero, read that log.
 
-This repository has no HTML or other report configuration.
+In CI, results are JUnit XML plus Maestro debug logs (see [Continuous integration](#continuous-integration)). There is no HTML report.
 
 ## Application findings
 
@@ -124,13 +128,26 @@ This repository has no HTML or other report configuration.
 - Several screens reuse the same resource ID (for example `cartBt`, `paymentBtn`, `itemTV`), so selectors pair the ID with visible text.
 - Tapping a sample user fills the username with its full label (for example `alice@example.com (locked out)`).
 - Cart rows are tall, so controls on lower rows are off screen until scrolled. Flows scroll before using indexes.
-- Android Back with the navigation drawer open exits the app (observed once), so flows do not use it.
-- State-changing taps use `retryTapIfNoChange: false`. A drawer-open tap that used default retry once failed to find the "Log In" item. The cause was not reproduced.
 - Run time on the device varies. The checkout flow took about 175 s in two runs and over 600 s in one.
+
+## Continuous integration
+
+GitHub Actions workflows in `.github/workflows/` run the flows on an Android emulator:
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `ci.yml` | Pull requests to `main` | Validates the syntax of all flows and runs the smoke test |
+| `regression.yml` | Manual | Runs the seven regression flows, each separately |
+
+Both workflows upload JUnit reports and Maestro debug logs as artifacts. Results are a working baseline, not a measure of stability: the emulator differs from the reference device.
 
 ## Roadmap
 
-Planned, not implemented: CI/CD pipeline, emulator-based execution and automated reporting.
+Not yet implemented:
+
+- Scheduled (weekly) regression run. The trigger is written but disabled.
+- Repeated runs to measure flakiness.
+- A readable test report (for example HTML) instead of raw JUnit and logs.
 
 ## Conventions
 
