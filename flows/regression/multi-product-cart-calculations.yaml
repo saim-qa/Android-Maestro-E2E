@@ -1,0 +1,184 @@
+appId: com.saucelabs.mydemoapp.android
+---
+- launchApp:
+    clearState: true
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Products"
+
+# Add the first product (Sauce Labs Backpack, $ 29.99)
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/productIV"
+    index: 0
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Sauce Labs Backpack"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/cartBt"
+    text: "Add to cart"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/cartTV"
+    text: "1"
+
+- back
+
+# Sort by price so the cheapest product (Sauce Labs Onesie, $ 7.99) is first
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Products"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/sortIV"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/priceAscCL"
+    retryTapIfNoChange: false
+
+- copyTextFrom:
+    id: "com.saucelabs.mydemoapp.android:id/titleTV"
+    index: 0
+- assertTrue: ${maestro.copiedText == "Sauce Labs Onesie"}
+
+# Add the second product
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/productIV"
+    index: 0
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Sauce Labs Onesie"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/cartBt"
+    text: "Add to cart"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/cartTV"
+    text: "2"
+
+# Cart with two products: Backpack row first, Onesie row second
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/cartRL"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "My Cart"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/titleTV"
+    text: "Sauce Labs Backpack"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/priceTV"
+    text: "\\$ 29\\.99"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/titleTV"
+    text: "Sauce Labs Onesie"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/priceTV"
+    text: "\\$ 7\\.99"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/itemsTV"
+    text: "2 Items"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/totalPriceTV"
+    text: "\\$ 37\\.98"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/cartTV"
+    text: "2"
+
+# The second row's controls are below the fold. Scroll to them first; once
+# both rows' controls are on screen, index 0 = Backpack and index 1 = Onesie.
+- scrollUntilVisible:
+    element:
+      id: "com.saucelabs.mydemoapp.android:id/removeBt"
+      index: 1
+    timeout: 10000
+
+- copyTextFrom:
+    id: "com.saucelabs.mydemoapp.android:id/noTV"
+    index: 0
+- assertTrue: ${maestro.copiedText == "1"}
+
+- copyTextFrom:
+    id: "com.saucelabs.mydemoapp.android:id/noTV"
+    index: 1
+- assertTrue: ${maestro.copiedText == "1"}
+
+# Increase the Onesie quantity only
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/plusIV"
+    index: 1
+    retryTapIfNoChange: false
+
+- copyTextFrom:
+    id: "com.saucelabs.mydemoapp.android:id/noTV"
+    index: 0
+- assertTrue: ${maestro.copiedText == "1"}
+
+- copyTextFrom:
+    id: "com.saucelabs.mydemoapp.android:id/noTV"
+    index: 1
+- assertTrue: ${maestro.copiedText == "2"}
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/itemsTV"
+    text: "3 Items"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/totalPriceTV"
+    text: "\\$ 45\\.97"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/cartTV"
+    text: "3"
+
+# Remove the Backpack (row 0). Remove Item blocks the UI thread (~5 s), so wait
+# for the updated count instead of sleeping.
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/removeBt"
+    index: 0
+    retryTapIfNoChange: false
+
+- extendedWaitUntil:
+    visible:
+      id: "com.saucelabs.mydemoapp.android:id/itemsTV"
+      text: "2 Items"
+    timeout: 20000
+
+- assertNotVisible:
+    id: "com.saucelabs.mydemoapp.android:id/titleTV"
+    text: "Sauce Labs Backpack"
+
+# Only the Onesie remains, so its row is now the only (index 0) row
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/titleTV"
+    text: "Sauce Labs Onesie"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/priceTV"
+    text: "\\$ 7\\.99"
+
+- copyTextFrom:
+    id: "com.saucelabs.mydemoapp.android:id/noTV"
+    index: 0
+- assertTrue: ${maestro.copiedText == "2"}
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/totalPriceTV"
+    text: "\\$ 15\\.98"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/cartTV"
+    text: "2"

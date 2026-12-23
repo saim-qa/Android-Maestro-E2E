@@ -1,0 +1,266 @@
+appId: com.saucelabs.mydemoapp.android
+---
+# Clean state, so the journey starts logged out with an empty cart.
+- launchApp:
+    clearState: true
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Products"
+
+# Log in with the sample user from the Login screen
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/menuIV"
+    retryTapIfNoChange: false
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/itemTV"
+    text: "Log In"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/loginTV"
+    text: "Login"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/username1TV"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/nameET"
+    text: "bod@example.com"
+
+# The password field is masked: 8 bullets for the 8-character sample password
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/passwordET"
+    text: "•{8}"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/loginBtn"
+    text: "Login"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Products"
+
+# Add one Backpack
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/productIV"
+    index: 0
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Sauce Labs Backpack"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/cartBt"
+    text: "Add to cart"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/cartTV"
+    text: "1"
+
+# Cart
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/cartRL"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "My Cart"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/titleTV"
+    text: "Sauce Labs Backpack"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/noTV"
+    text: "1"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/itemsTV"
+    text: "1 Items"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/totalPriceTV"
+    text: "\\$ 29\\.99"
+
+# cartBt is also the "Add to cart" ID, so the text is required
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/cartBt"
+    text: "Proceed To Checkout"
+    retryTapIfNoChange: false
+
+# Shipping address. Address Line 2 and State/Region are left empty.
+# Zip Code accepts digits only. The keyboard is hidden after each field
+# because it pushes the lower fields out of the hierarchy.
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/enterShippingAddressTV"
+    text: "Enter a shipping address"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/fullNameET"
+    retryTapIfNoChange: false
+- inputText: "Alex Morgan"
+- hideKeyboard
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/address1ET"
+    retryTapIfNoChange: false
+- inputText: "123 Test Street"
+- hideKeyboard
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/cityET"
+    retryTapIfNoChange: false
+- inputText: "London"
+- hideKeyboard
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/zipET"
+    retryTapIfNoChange: false
+- inputText: "89750"
+- hideKeyboard
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/countryET"
+    retryTapIfNoChange: false
+- inputText: "United Kingdom"
+- hideKeyboard
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/zipET"
+    text: "89750"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/paymentBtn"
+    text: "To Payment"
+    retryTapIfNoChange: false
+
+# Payment. The billing checkbox stays checked.
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/enterPaymentMethodTV"
+    text: "Enter a payment method"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/nameET"
+    retryTapIfNoChange: false
+- inputText: "Alex Morgan"
+- hideKeyboard
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/cardNumberET"
+    retryTapIfNoChange: false
+- inputText: "3258 1256 7568 7891"
+- hideKeyboard
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/expirationDateET"
+    retryTapIfNoChange: false
+- inputText: "03/30"
+- hideKeyboard
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/securityCodeET"
+    retryTapIfNoChange: false
+- inputText: "123"
+- hideKeyboard
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/billingAddressCB"
+    checked: true
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/paymentBtn"
+    text: "Review Order"
+    retryTapIfNoChange: false
+
+# Review Order, top of the screen
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/enterShippingAddressTV"
+    text: "Review your order"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/titleTV"
+    text: "Sauce Labs Backpack"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/priceTV"
+    text: "\\$ 29\\.99"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/fullNameTV"
+    text: "Alex Morgan"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/addressTV"
+    text: "123 Test Street"
+
+# State is empty, so the app shows "London, " with a trailing comma
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/cityTV"
+    text: "London,\\s*"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/countryTV"
+    text: "United Kingdom, 89750"
+
+# Review Order, payment method and shipping (below the fold)
+- scrollUntilVisible:
+    element:
+      id: "com.saucelabs.mydemoapp.android:id/amountTV"
+    direction: DOWN
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/cardHolderTV"
+    text: "Alex Morgan"
+
+# The review screen shows the card number without the spaces
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/cardNumberTV"
+    text: "3258125675687891"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/expirationDateTV"
+    text: "Exp: 03/30"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/amountTV"
+    text: "\\$5\\.99"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/itemNumberTV"
+    text: "1 Items"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/totalAmountTV"
+    text: "\\$ 35\\.98"
+
+# Place the order
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/paymentBtn"
+    text: "Place Order"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/completeTV"
+    text: "Checkout Complete"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/thankYouTV"
+    text: "Thank you for your order"
+
+# The cart is emptied only after Continue Shopping
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/shoopingBt"
+    text: "Continue Shopping"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Products"
+
+- assertNotVisible:
+    id: "com.saucelabs.mydemoapp.android:id/cartTV"

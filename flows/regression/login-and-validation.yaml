@@ -1,0 +1,169 @@
+appId: com.saucelabs.mydemoapp.android
+---
+# Scenario 1: successful login with the saved sample user
+- launchApp:
+    clearState: true
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Products"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/menuIV"
+    retryTapIfNoChange: false
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/itemTV"
+    text: "Log In"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/loginTV"
+    text: "Login"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/username1TV"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/nameET"
+    text: "bod@example.com"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/loginBtn"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Products"
+
+- assertNotVisible:
+    id: "com.saucelabs.mydemoapp.android:id/loginTV"
+
+# Scenario 2: locked-out user is rejected
+- launchApp:
+    clearState: true
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Products"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/menuIV"
+    retryTapIfNoChange: false
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/itemTV"
+    text: "Log In"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/loginTV"
+    text: "Login"
+
+# Tapping the row fills the username with the full label, including the suffix
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/username2TV"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/nameET"
+    text: "alice@example\\.com \\(locked out\\)"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/loginBtn"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/passwordErrorTV"
+    text: "Sorry this user has been locked out\\."
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/loginTV"
+    text: "Login"
+
+# Scenario 3: empty username with a populated password
+- launchApp:
+    clearState: true
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Products"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/menuIV"
+    retryTapIfNoChange: false
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/itemTV"
+    text: "Log In"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/loginTV"
+    text: "Login"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/passwordET"
+
+- inputText: "10203040"
+
+- hideKeyboard
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/loginBtn"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/nameErrorTV"
+    text: "Username is required"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/usernameErrorIV"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/loginTV"
+    text: "Login"
+
+# Scenario 4: populated username with an empty password
+- launchApp:
+    clearState: true
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Products"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/menuIV"
+    retryTapIfNoChange: false
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/itemTV"
+    text: "Log In"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/loginTV"
+    text: "Login"
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/nameET"
+
+- inputText: "bod@example.com"
+
+- hideKeyboard
+
+- tapOn:
+    id: "com.saucelabs.mydemoapp.android:id/loginBtn"
+    retryTapIfNoChange: false
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/passwordErrorTV"
+    text: "Enter Password"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/passwordErrorIV"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/loginTV"
+    text: "Login"
