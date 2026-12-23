@@ -1,0 +1,16 @@
+appId: com.saucelabs.mydemoapp.android
+---
+- launchApp:
+    clearState: true
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/productTV"
+    text: "Products"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/titleTV"
+    text: "Sauce Labs Backpack"
+
+- assertVisible:
+    id: "com.saucelabs.mydemoapp.android:id/priceTV"
+    text: "\\$ 29\\.99"
